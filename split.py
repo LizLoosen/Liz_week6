@@ -22,17 +22,27 @@ def split_data(X, Y, proportions, rng = None):
      and the sum of the number of rows is equal to the rows of the original
      input/output.
     """
-    assert # YOUR_CODE_LINE_HERE, "Three proportions must be provided"
-    assert # YOUR_CODE_LINE_HERE, "Sum of proportions should be one"
-    assert # YOUR_CODE_LINE_HERE, " and Y arrays must have same dimensions"
+    assert len(proportions) == 3, "Three proportions must be provided"
+    assert np.isclose(np.sum(proportions), 1.0), "Sum of proportions should be one"
+    assert X.shape[0] == Y.shape[0], "X and Y arrays must have same dimensions"
 
     # Shuffle data using random permutation of indices 
     if rng is None:
         rng = np.random.default_rng()
-    indices = # YOUR_CODE_LINE_HERE
+    indices = rng.permutation(X.shape[0])
 
     # Create shuffled training, validation and test sets
-    ### YOUR_CODE_LINES_HERE # way more than one line!
+    N = X.shape[0]
+    n_train = int(round(proportions[0] * N))
+    n_val = int(round(proportions[1] * N))
 
-    assert # YOUR_CODE_LINE_HERE, "Generated datasets don't have same accumulated length as original"
+    train_idx = indices[:n_train]
+    val_idx = indices[n_train:n_train + n_val]
+    test_idx = indices[n_train + n_val:]   # de rest gaat naar test
+
+    X_train, Y_train = X[train_idx], Y[train_idx]
+    X_val, Y_val = X[val_idx], Y[val_idx]
+    X_test, Y_test = X[test_idx], Y[test_idx]
+
+    assert len(X_train) + len(X_val) + len(X_test) == N, "Generated datasets don't have same accumulated length as original"
     return X_train, X_val, X_test, Y_train, Y_val, Y_test
